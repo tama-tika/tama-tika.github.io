@@ -760,43 +760,6 @@
       .wish-card { transition: all 0.5s cubic-bezier(0.22, 0.61, 0.21, 1); }
       .wish-card:hover { transform: translateY(-2px); box-shadow: 0 24px 44px -22px rgba(19, 53, 43, 0.24); }
 
-      /* ---------- mode admin (moderasi ucapan) ---------- */
-      .admin-link {
-        font-family: "Jost", system-ui, sans-serif;
-        font-size: 0.68rem; font-weight: 500;
-        letter-spacing: 0.2em; text-transform: uppercase;
-        color: rgba(87, 80, 63, 0.5);
-        background: none; border: none; cursor: pointer;
-        min-height: auto; padding: 0.5rem 0.75rem;
-        text-decoration: underline; text-underline-offset: 4px;
-        text-decoration-color: rgba(174, 138, 84, 0.4);
-        transition: all 0.5s cubic-bezier(0.22, 0.61, 0.21, 1);
-      }
-      .admin-link:hover { color: #7a1e2b; }
-      .admin-btn {
-        font-family: "Jost", system-ui, sans-serif;
-        font-size: 0.66rem; font-weight: 600;
-        letter-spacing: 0.14em; text-transform: uppercase;
-        min-height: auto; padding: 0.45rem 0.95rem;
-        border-radius: 9999px; cursor: pointer;
-        transition: all 0.5s cubic-bezier(0.22, 0.61, 0.21, 1);
-      }
-      .admin-btn:disabled { opacity: 0.55; cursor: wait; }
-      .admin-btn-danger {
-        color: #7a1e2b;
-        border: 1px solid rgba(122, 30, 43, 0.4);
-        background: rgba(122, 30, 43, 0.05);
-      }
-      .admin-btn-danger:hover { background: #5e1220; border-color: #5e1220; color: #faf6ec; }
-      .admin-btn-confirm { color: #faf6ec; background: #5e1220; border: 1px solid #5e1220; }
-      .admin-btn-confirm:hover { background: #7a1e2b; }
-      .admin-btn-cancel { color: #57503f; border: 1px solid rgba(174, 138, 84, 0.55); background: transparent; }
-      .admin-btn-cancel:hover { border-color: #ae8a54; color: #13352b; }
-      .admin-confirm-text {
-        font-family: "Jost", system-ui, sans-serif;
-        font-size: 0.74rem; font-weight: 600;
-        letter-spacing: 0.05em; color: #7a1e2b;
-      }
       @media (max-width: 430px) {
         .nav-item { padding-left: 9px !important; padding-right: 9px !important; }
       }
@@ -954,11 +917,8 @@
 
         <!-- Groom — bingkai lengkung siap diisi foto (ganti isi .arch-frame dengan <img class="photo-slot">) -->
         <div class="reveal-zoom mx-auto mt-14 max-w-md" style="--d:.05s">
-          <div class="arch-frame group overflow-hidden shadow-xl transition-all duration-500 hover:scale-[0.98]" data-photo-frame role="img" aria-label="Bingkai foto Tama Ramdani — foto menyusul" title="Ketuk bingkainya">
-            <div class="arch-inner transition-all duration-500 group-hover:scale-110 group-hover:-rotate-2">
-            <span class="arch-letter font-script text-[4.6rem] leading-none text-emerald-deep transition-all duration-500 group-hover:scale-110 group-hover:rotate-1">T</span>
-            <span class="font-sans text-[0.6rem] font-medium uppercase tracking-[0.3em] text-cocoa/70">Foto Menyusul</span>
-            </div>
+          <div class="arch-frame group overflow-hidden shadow-xl transition-all duration-500 hover:scale-[0.98]" data-photo-frame role="img" aria-label="Foto Tama Ramdani" title="Ketuk bingkainya">
+            <img class="photo-slot" src="foto-tama.jpg" alt="Foto Tama Ramdani" loading="lazy" />
           </div>
           <h3 class="script-name gold-gradient-soft bg-gradient-to-r from-[#ae8a54] via-[#c9a86a] to-[#e7cf9a] bg-clip-text text-transparent mt-6 font-script">Tama Ramdani</h3>
           <p class="mt-3 font-serif text-[1.12rem] leading-relaxed text-cocoa">
@@ -979,11 +939,8 @@
 
         <!-- Bride — bingkai lengkung siap diisi foto (ganti isi .arch-frame dengan <img class="photo-slot">) -->
         <div class="reveal-zoom mx-auto max-w-md" style="--d:.05s">
-          <div class="arch-frame group overflow-hidden shadow-xl transition-all duration-500 hover:scale-[0.98]" data-photo-frame role="img" aria-label="Bingkai foto Patimah Nurcantika — foto menyusul" title="Ketuk bingkainya">
-            <div class="arch-inner transition-all duration-500 group-hover:scale-110 group-hover:rotate-2">
-            <span class="arch-letter font-script text-[4.6rem] leading-none text-wine-rich transition-all duration-500 group-hover:scale-110 group-hover:-rotate-1">T</span>
-            <span class="font-sans text-[0.6rem] font-medium uppercase tracking-[0.3em] text-cocoa/70">Foto Menyusul</span>
-            </div>
+          <div class="arch-frame group overflow-hidden shadow-xl transition-all duration-500 hover:scale-[0.98]" data-photo-frame role="img" aria-label="Foto Patimah Nurcantika" title="Ketuk bingkainya">
+            <img class="photo-slot" src="foto-tika.jpg" alt="Foto Patimah Nurcantika" loading="lazy" />
           </div>
           <h3 class="script-name gold-gradient-soft bg-gradient-to-r from-[#ae8a54] via-[#c9a86a] to-[#e7cf9a] bg-clip-text text-transparent mt-6 font-script">Patimah Nurcantika</h3>
           <p class="mt-3 font-serif text-[1.12rem] leading-relaxed text-cocoa">
@@ -1086,8 +1043,9 @@
           </p>
           <p class="mt-2 font-serif text-lg text-cocoa">Pukul 10.00 WIB – Selesai</p>
 
-          <div class="mt-7 overflow-hidden rounded-2xl border border-gold/40 shadow-soft">
-            <iframe src="https://www.google.com/maps?q=-6.90568,107.53474&amp;z=16&amp;output=embed" title="Peta lokasi resepsi — Kp Babakan Utama, Cimahi" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" class="block h-[260px] w-full border-0"></iframe>
+          <div class="relative mt-7 overflow-hidden rounded-2xl border border-gold/40 shadow-soft">
+            <iframe src="https://www.google.com/maps?q=-6.90568,107.53474&amp;z=16&amp;output=embed" title="Peta lokasi resepsi — Kp Babakan Utama, Cimahi" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" class="block h-[260px] w-full border-0" style="pointer-events:none" aria-hidden="true" tabindex="-1"></iframe>
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=-6.90568,107.53474" target="_blank" rel="noopener" class="absolute inset-0 block" aria-label="Buka lokasi resepsi di Google Maps — Kp Babakan Utama, Cimahi" title="Buka di Google Maps"></a>
           </div>
 
           <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -1256,10 +1214,6 @@
 
         <!-- Daftar ucapan -->
         <div class="relative z-10 mx-auto mt-10 max-w-md">
-          <p id="adminNotice" class="mb-4 hidden rounded-xl border border-gold/50 bg-emerald-deep/[0.05] px-4 py-3 text-center font-serif text-[1.02rem] italic leading-relaxed text-emerald-deep" role="status">
-            Mode admin aktif — kamu bisa menghapus ucapan.
-          </p>
-          <p id="adminError" class="mb-4 hidden rounded-xl border border-wine-rich/30 bg-wine-deep/[0.05] px-4 py-3 text-center font-serif text-[1.02rem] italic leading-relaxed text-wine-rich" role="alert"></p>
           <p id="wishLoading" class="text-center font-serif text-[1.05rem] italic text-cocoa/80" role="status">Memuat ucapan…</p>
           <p id="wishEmpty" class="hidden card px-6 py-8 text-center font-serif text-[1.08rem] italic leading-relaxed text-cocoa">
             Belum ada ucapan — jadilah yang pertama memberikan doa untuk kedua mempelai.
@@ -1311,29 +1265,6 @@
           <span class="divider-line"></span>
         </div>
 
-        <!-- Masuk admin: khusus pemilik undangan, untuk moderasi ucapan -->
-        <div class="reveal mt-10" style="--d:.42s">
-          <button id="adminLink" type="button" class="admin-link">Admin</button>
-          <div id="adminPanel" class="hidden mx-auto mt-3 max-w-xs text-left">
-            <form id="adminForm" class="card px-6 py-6" novalidate>
-              <div>
-                <label class="wish-label" for="adminEmail">Email Admin</label>
-                <input class="wish-input" id="adminEmail" name="email" type="email" value="emisanelyana1212@gmail.com" autocomplete="username" />
-              </div>
-              <div class="mt-4">
-                <label class="wish-label" for="adminPassword">Password</label>
-                <input class="wish-input" id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Password admin" />
-              </div>
-              <p id="adminLoginError" class="mt-4 hidden rounded-xl border border-wine-rich/30 bg-wine-deep/[0.05] px-4 py-3 text-center font-serif text-[1rem] italic leading-relaxed text-wine-rich" role="alert">
-                Email atau password salah.
-              </p>
-              <button id="adminLoginBtn" type="submit"
-                class="mt-5 inline-flex w-full items-center justify-center rounded-full bg-emerald-deep px-6 py-3 font-sans text-sm font-medium tracking-[0.14em] text-cream shadow-soft transition-all duration-500 hover:bg-wine-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-paper disabled:cursor-wait disabled:opacity-60">
-                Masuk
-              </button>
-            </form>
-          </div>
-        </div>
       </section>
     </main>
 
@@ -1657,44 +1588,6 @@
           var thanksEl = document.getElementById("wishThanks");
           var errorEl = document.getElementById("wishError");
 
-          /* ----- Mode admin: masuk via Supabase Auth, hapus via REST ----- */
-          var AUTH_URL = "https://luaqpyybtwbqiraokywn.supabase.co/auth/v1/token?grant_type=password";
-          var adminLink = document.getElementById("adminLink");
-          var adminPanel = document.getElementById("adminPanel");
-          var adminForm = document.getElementById("adminForm");
-          var adminEmail = document.getElementById("adminEmail");
-          var adminPassword = document.getElementById("adminPassword");
-          var adminLoginBtn = document.getElementById("adminLoginBtn");
-          var adminLoginError = document.getElementById("adminLoginError");
-          var adminNotice = document.getElementById("adminNotice");
-          var adminError = document.getElementById("adminError");
-
-          function adminToken() {
-            try { return sessionStorage.getItem("tt_admin_token"); } catch (e) { return null; }
-          }
-          function isAdmin() { return !!adminToken(); }
-          function showAdminError(msg) {
-            if (adminError) { adminError.textContent = msg; adminError.classList.remove("hidden"); }
-          }
-          function hideAdminError() {
-            if (adminError) adminError.classList.add("hidden");
-          }
-          function applyAdminUI() {
-            var admin = isAdmin();
-            if (adminLink) adminLink.textContent = admin ? "Keluar" : "Admin";
-            if (adminNotice) adminNotice.classList.toggle("hidden", !admin);
-            if (admin && adminPanel) adminPanel.classList.add("hidden");
-          }
-          function exitAdmin(message) {
-            try {
-              sessionStorage.removeItem("tt_admin_token");
-              sessionStorage.removeItem("tt_admin_refresh");
-            } catch (e) { /* abaikan */ }
-            applyAdminUI();
-            if (message) showAdminError(message); else hideAdminError();
-            loadWishes();
-          }
-
           /* Samakan nama awal dengan nama tamu di sampul (?to=) bila ada */
           try {
             var g = document.getElementById("guestName");
@@ -1760,69 +1653,7 @@
               dateEl.textContent = dateStr + " WIB";
               card.appendChild(dateEl);
             }
-            if (isAdmin() && wish.id != null) card.appendChild(buildDeleteControls(wish, card));
             return card;
-          }
-
-          /* Tombol hapus dua langkah untuk mode admin */
-          function buildDeleteControls(wish, card) {
-            var wrap = document.createElement("div");
-            wrap.className = "mt-4 flex flex-wrap items-center gap-2 border-t border-gold/30 pt-3.5";
-            var delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "admin-btn admin-btn-danger";
-            delBtn.textContent = "Hapus";
-            var qText = document.createElement("span");
-            qText.className = "admin-confirm-text hidden";
-            qText.textContent = "Hapus ucapan ini?";
-            var yesBtn = document.createElement("button");
-            yesBtn.type = "button";
-            yesBtn.className = "admin-btn admin-btn-confirm hidden";
-            yesBtn.textContent = "Ya, Hapus";
-            var noBtn = document.createElement("button");
-            noBtn.type = "button";
-            noBtn.className = "admin-btn admin-btn-cancel hidden";
-            noBtn.textContent = "Batal";
-            function setConfirm(show) {
-              delBtn.classList.toggle("hidden", show);
-              qText.classList.toggle("hidden", !show);
-              yesBtn.classList.toggle("hidden", !show);
-              noBtn.classList.toggle("hidden", !show);
-            }
-            delBtn.addEventListener("click", function () { setConfirm(true); });
-            noBtn.addEventListener("click", function () { setConfirm(false); });
-            yesBtn.addEventListener("click", function () {
-              var token = adminToken();
-              if (!token) { exitAdmin("Sesi admin berakhir, silakan masuk lagi."); return; }
-              yesBtn.disabled = true;
-              noBtn.disabled = true;
-              yesBtn.textContent = "Menghapus…";
-              fetch(API_URL + "?id=eq." + encodeURIComponent(wish.id), {
-                method: "DELETE",
-                headers: { "apikey": API_KEY, "Authorization": "Bearer " + token }
-              }).then(function (res) {
-                if (res.status === 401) { exitAdmin("Sesi admin berakhir, silakan masuk lagi."); return; }
-                if (!res.ok) throw new Error("delete failed");
-                hideAdminError();
-                card.style.opacity = "0";
-                card.style.transform = "translateY(8px)";
-                setTimeout(function () {
-                  if (card.parentNode) card.parentNode.removeChild(card);
-                  refreshEmpty();
-                }, 420);
-              }).catch(function () {
-                yesBtn.disabled = false;
-                noBtn.disabled = false;
-                yesBtn.textContent = "Ya, Hapus";
-                setConfirm(false);
-                showAdminError("Gagal menghapus ucapan, coba lagi ya.");
-              });
-            });
-            wrap.appendChild(delBtn);
-            wrap.appendChild(qText);
-            wrap.appendChild(yesBtn);
-            wrap.appendChild(noBtn);
-            return wrap;
           }
 
           function refreshEmpty() {
@@ -1884,52 +1715,6 @@
               });
           });
 
-          /* ----- Masuk / keluar admin ----- */
-          if (adminLink) {
-            adminLink.addEventListener("click", function () {
-              if (isAdmin()) { exitAdmin(); return; }
-              if (adminPanel) adminPanel.classList.toggle("hidden");
-            });
-          }
-          if (adminForm) {
-            adminForm.addEventListener("submit", function (ev) {
-              ev.preventDefault();
-              if (adminLoginError) adminLoginError.classList.add("hidden");
-              var email = adminEmail ? adminEmail.value.trim() : "";
-              var password = adminPassword ? adminPassword.value : "";
-              if (!email || !password) {
-                if (adminLoginError) adminLoginError.classList.remove("hidden");
-                return;
-              }
-              if (adminLoginBtn) { adminLoginBtn.disabled = true; adminLoginBtn.textContent = "Memproses…"; }
-              fetch(AUTH_URL, {
-                method: "POST",
-                headers: { "apikey": API_KEY, "Content-Type": "application/json" },
-                body: JSON.stringify({ email: email, password: password })
-              }).then(function (res) {
-                if (!res.ok) throw new Error("login failed");
-                return res.json();
-              }).then(function (data) {
-                if (!data || !data.access_token) throw new Error("login failed");
-                try {
-                  sessionStorage.setItem("tt_admin_token", data.access_token);
-                  if (data.refresh_token) sessionStorage.setItem("tt_admin_refresh", data.refresh_token);
-                } catch (e) { /* abaikan */ }
-                if (adminPassword) adminPassword.value = "";
-                hideAdminError();
-                applyAdminUI();
-                loadWishes();
-                var sec = document.getElementById("ucapan");
-                if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-              }).catch(function () {
-                if (adminLoginError) adminLoginError.classList.remove("hidden");
-              }).then(function () {
-                if (adminLoginBtn) { adminLoginBtn.disabled = false; adminLoginBtn.textContent = "Masuk"; }
-              });
-            });
-          }
-
-          applyAdminUI();
           loadWishes();
         })();
 
