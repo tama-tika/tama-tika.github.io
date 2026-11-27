@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Undangan — Tama &amp; Tika</title>
+<style>
+  :root{
+    --cream:#faf6ef; --card:#fffdf8; --emerald:#1e4d3b; --emerald2:#2a6b50;
+    --maroon:#6d1f2c; --gold:#b08d4f; --ink:#2b2b26; --muted:#7a7568;
+    --line:#e5dcc8; --danger:#8c2434;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:Georgia,'Times New Roman',serif; background:var(--cream); color:var(--ink); min-height:100vh; padding:20px 14px 48px;}
+  .wrap{max-width:560px; margin:0 auto;}
+  h1{font-size:24px; color:var(--emerald); text-align:center; font-weight:normal; letter-spacing:.5px;}
+  .sub{text-align:center; color:var(--muted); font-size:13px; margin:6px 0 22px; font-style:italic;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; box-shadow:0 6px 24px rgba(30,77,59,.07);}
+  label{display:block; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin:14px 0 6px;}
+  label:first-child{margin-top:0;}
+  input{width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:10px; font-size:16px; font-family:inherit; background:#fff; color:var(--ink);}
+  input:focus{outline:2px solid var(--gold); border-color:transparent;}
+  button{font-family:inherit; cursor:pointer; border:none; border-radius:999px; transition:all .3s;}
+  .btn-main{width:100%; margin-top:20px; padding:13px; background:var(--emerald); color:#fff; font-size:16px; letter-spacing:.5px;}
+  .btn-main:active{background:var(--maroon);}
+  .btn-main:disabled{opacity:.55;}
+  .err{display:none; margin-top:14px; padding:10px 12px; border-radius:10px; background:#fbeeee; color:var(--danger); font-size:14px; text-align:center;}
+  .bar{display:flex; justify-content:space-between; align-items:center; margin:4px 0 14px;}
+  .bar .who{font-size:13px; color:var(--muted); font-style:italic;}
+  .btn-out{padding:8px 16px; background:transparent; border:1px solid var(--maroon); color:var(--maroon); font-size:13px;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;}
+  .chip{background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:13px; color:var(--emerald);}
+  .chip b{color:var(--maroon);}
+  .wish{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; transition:opacity .4s;}
+  .wish .top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .wish .name{font-weight:bold; color:var(--emerald); font-size:16px;}
+  .badge{display:inline-block; font-size:11px; padding:2px 9px; border-radius:999px; background:#eef4ee; color:var(--emerald2); border:1px solid #cfdfcf; margin-left:6px; vertical-align:2px;}
+  .wish .msg{margin-top:6px; font-size:15px; line-height:1.5; white-space:pre-wrap; word-wrap:break-word;}
+  .wish .time{margin-top:8px; font-size:12px; color:var(--muted);}
+  .btn-del{flex:none; padding:7px 14px; background:var(--maroon); color:#fff; font-size:13px;}
+  .btn-del.confirm{background:var(--danger); outline:2px solid #e5b6bc;}
+  .empty{text-align:center; color:var(--muted); font-style:italic; padding:28px 10px; font-size:15px;}
+  .loading{text-align:center; color:var(--muted); padding:20px; font-style:italic;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Admin Undangan</h1>
+  <p class="sub">Tama &amp; Tika — kelola ucapan tamu</p>
+
+  <!-- LOGIN -->
+  <div id="loginCard" class="card">
+    <label for="email">Email</label>
+    <input id="email" type="email" value="emisanelyana1212@gmail.com" autocomplete="username">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Password admin">
+    <button id="btnLogin" class="btn-main">Masuk</button>
+    <div id="loginErr" class="err"></div>
+  </div>
+
+  <!-- APP -->
+  <div id="app" class="hidden">
+    <div class="bar">
+      <span class="who">Mode admin aktif</span>
+      <button id="btnOut" class="btn-out">Keluar</button>
+    </div>
+    <div id="chips" class="chips"></div>
+    <div id="list"><p class="loading">Memuat ucapan…</p></div>
+  </div>
+</div>
+
+<script>
+const SB = 'https://luaqpyybtwbqiraokywn.supabase.co';
+const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx1YXFweXlidHdicWlyYW9reXduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3NzEyMjEsImV4cCI6MjExMTM0NzIyMX0.JrzGVRrzFA-17oPcccusAo4XJV6UuTEFZ63iRrBmPfg';
+const TK = 'tt_admin_token', RF = 'tt_admin_refresh';
+const $ = id => document.getElementById(id);
+const token = () => sessionStorage.getItem(TK);
+
+function headers(extra){
+  const h = { 'apikey': ANON, 'Authorization': 'Bearer ' + (token() || ANON) };
+  return Object.assign(h, extra || {});
+}
+function showErr(msg){ const e = $('loginErr'); e.textContent = msg; e.style.display = 'block'; }
+function fmtDate(iso){
+  try{ return new Date(iso).toLocaleString('id-ID', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'}); }
+  catch(e){ return ''; }
+}
+
+async function login(){
+  const btn = $('btnLogin');
+  btn.disabled = true; btn.textContent = 'Memeriksa…';
+  $('loginErr').style.display = 'none';
+  try{
+    const r = await fetch(SB + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'apikey': ANON, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value })
+    });
+    const d = await r.json();
+    if(!r.ok || !d.access_token) throw new Error('bad');
+    sessionStorage.setItem(TK, d.access_token);
+    if(d.refresh_token) sessionStorage.setItem(RF, d.refresh_token);
+    enterApp();
+  }catch(e){
+    showErr('Email atau password salah. Coba lagi ya.');
+  }
+  btn.disabled = false; btn.textContent = 'Masuk';
+}
+
+function enterApp(){
+  $('loginCard').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  loadWishes();
+}
+function exitApp(msg){
+  sessionStorage.removeItem(TK); sessionStorage.removeItem(RF);
+  $('app').classList.add('hidden');
+  $('loginCard').classList.remove('hidden');
+  if(msg) showErr(msg);
+}
+
+async function loadWishes(){
+  const list = $('list');
+  list.innerHTML = '';
+  const p = document.createElement('p'); p.className = 'loading'; p.textContent = 'Memuat ucapan…'; list.appendChild(p);
+  let rows;
+  try{
+    const r = await fetch(SB + '/rest/v1/wishes?select=id,name,attendance,message,created_at&order=created_at.desc&limit=200', { headers: headers() });
+    if(r.status === 401){ exitApp('Sesi admin berakhir, silakan masuk lagi.'); return; }
+    if(!r.ok) throw new Error('load');
+    rows = await r.json();
+  }catch(e){
+    list.innerHTML = '';
+    const d = document.createElement('p'); d.className = 'empty'; d.textContent = 'Gagal memuat ucapan. Periksa koneksi lalu buka lagi halaman ini.'; list.appendChild(d);
+    return;
+  }
+  renderChips(rows);
+  list.innerHTML = '';
+  if(!rows.length){
+    const d = document.createElement('p'); d.className = 'empty';
+    d.textContent = 'Belum ada ucapan — jadilah yang pertama memberikan doa untuk kedua mempelai.';
+    list.appendChild(d); return;
+  }
+  rows.forEach(w => list.appendChild(wishCard(w)));
+}
+
+function renderChips(rows){
+  const c = { total: rows.length, hadir: 0, tidak: 0, ragu: 0 };
+  rows.forEach(w => {
+    if(w.attendance === 'Hadir, Insya Allah') c.hadir++;
+    else if(w.attendance === 'Tidak Hadir') c.tidak++;
+    else if(w.attendance === 'Masih Ragu') c.ragu++;
+  });
+  const chips = $('chips'); chips.innerHTML = '';
+  [ ['Total ucapan', c.total], ['Hadir', c.hadir], ['Tidak hadir', c.tidak], ['Masih ragu', c.ragu] ].forEach(([label, n]) => {
+    const s = document.createElement('span'); s.className = 'chip';
+    s.textContent = label + ': ';
+    const b = document.createElement('b'); b.textContent = n; s.appendChild(b);
+    chips.appendChild(s);
+  });
+}
+
+function wishCard(w){
+  const card = document.createElement('div'); card.className = 'wish';
+  const top = document.createElement('div'); top.className = 'top';
+  const left = document.createElement('div');
+  const nm = document.createElement('span'); nm.className = 'name'; nm.textContent = w.name || '-';
+  left.appendChild(nm);
+  if(w.attendance){
+    const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = w.attendance; left.appendChild(bd);
+  }
+  const btn = document.createElement('button'); btn.className = 'btn-del'; btn.textContent = 'Hapus';
+  let armed = false, timer = null;
+  btn.addEventListener('click', async () => {
+    if(!armed){
+      armed = true; btn.textContent = 'Yakin?'; btn.classList.add('confirm');
+      timer = setTimeout(() => { armed = false; btn.textContent = 'Hapus'; btn.classList.remove('confirm'); }, 3000);
+      return;
+    }
+    clearTimeout(timer);
+    btn.disabled = true; btn.textContent = 'Menghapus…';
+    try{
+      const r = await fetch(SB + '/rest/v1/wishes?id=eq.' + encodeURIComponent(w.id), { method: 'DELETE', headers: headers() });
+      if(r.status === 401){ exitApp('Sesi admin berakhir, silakan masuk lagi.'); return; }
+      if(!r.ok) throw new Error('del');
+      card.style.opacity = '0';
+      setTimeout(loadWishes, 380);
+    }catch(e){
+      btn.disabled = false; btn.textContent = 'Gagal — coba lagi'; armed = false; btn.classList.remove('confirm');
+    }
+  });
+  top.appendChild(left); top.appendChild(btn);
+  const msg = document.createElement('p'); msg.className = 'msg'; msg.textContent = w.message || '';
+  const time = document.createElement('p'); time.className = 'time'; time.textContent = fmtDate(w.created_at);
+  card.appendChild(top); card.appendChild(msg); card.appendChild(time);
+  return card;
+}
+
+$('btnLogin').addEventListener('click', login);
+$('password').addEventListener('keydown', e => { if(e.key === 'Enter') login(); });
+$('btnOut').addEventListener('click', () => exitApp());
+if(token()) enterApp();
+</script>
+</body>
+</html>
