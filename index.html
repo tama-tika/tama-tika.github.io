@@ -779,6 +779,63 @@
         .arch-frame:hover { transform: none; }
       }
     </style>
+    <style id="anim-upgrade">
+      /* ===== anim-upgrade: variasi reveal (gaya invimomen) =====
+         Pola sama dengan .reveal lama: keadaan sembunyi HANYA di bawah
+         body.armed, sehingga tanpa JS / sebelum tombol buka ditekan
+         semua elemen tetap terlihat normal. */
+      .rv {
+        transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 1s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: var(--d, 0s);
+        will-change: opacity, transform;
+      }
+      body.armed .rv-up,
+      body.armed .rv-down,
+      body.armed .rv-left,
+      body.armed .rv-right,
+      body.armed .rv-zoom,
+      body.armed .rv-flip,
+      body.armed .rv-blur,
+      body.armed .rv-pop { opacity: 0; }
+      body.armed .rv-up { transform: translateY(36px); }
+      body.armed .rv-down { transform: translateY(-36px); }
+      body.armed .rv-left { transform: translateX(-48px); }
+      body.armed .rv-right { transform: translateX(48px); }
+      body.armed .rv-zoom { transform: scale(0.9); }
+      body.armed .rv-flip { transform: perspective(900px) rotateX(55deg); transform-origin: bottom; }
+      body.armed .rv-blur { transform: translateY(20px); filter: blur(10px); }
+      body.armed .rv-pop { transform: scale(0.8) rotate(-2deg); }
+      body.armed .rv.in { opacity: 1; transform: none; filter: none; }
+
+      /* Ken Burns: zoom-pan sangat lambat untuk foto (frame foto sudah overflow-hidden) */
+      @keyframes kenburns {
+        from { transform: scale(1) translate(0, 0); }
+        to { transform: scale(1.12) translate(-1.5%, 1.5%); }
+      }
+      .kb { animation: kenburns 24s ease-in-out infinite alternate; will-change: transform; }
+
+      /* Ornamen berputar sangat lambat */
+      @keyframes spinSlow { to { transform: rotate(360deg); } }
+      .orn-spin { animation: spinSlow 46s linear infinite; }
+
+      /* Pop kecil saat angka countdown berganti */
+      @keyframes cdPop {
+        0% { transform: scale(1); }
+        35% { transform: scale(1.18); }
+        100% { transform: scale(1); }
+      }
+      .pop { animation: cdPop 0.45s ease; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .rv, .rv-up, .rv-down, .rv-left, .rv-right, .rv-zoom, .rv-flip, .rv-blur, .rv-pop {
+          opacity: 1 !important; transform: none !important; filter: none !important;
+          transition: none !important; animation: none !important;
+        }
+        .kb, .orn-spin, .pop { animation: none !important; }
+      }
+    </style>
   </head>
 
   <body class="locked font-serif text-ink">
@@ -1753,6 +1810,124 @@
         }
         if (tick()) {
           var timer = setInterval(function () { if (!tick()) clearInterval(timer); }, 1000);
+        }
+      })();
+    </script>
+    <script id="anim-upgrade-js">
+      /* ===== anim-upgrade: auto-tag elemen konten dengan varian reveal =====
+         Semua dibungkus try/catch: kegagalan di sini tidak boleh mengganggu
+         fungsi halaman. Keadaan sembunyi hanya berlaku di bawah body.armed,
+         jadi tanpa JS pun semua konten tetap terlihat. */
+      (function () {
+        function init() {
+          try {
+            var variants = ["rv-up", "rv-left", "rv-zoom", "rv-right", "rv-up", "rv-flip", "rv-blur", "rv-pop", "rv-down"];
+            var scopes = [];
+            ["beranda", "mempelai", "hitung-mundur", "acara", "amplop", "ucapan"].forEach(function (id) {
+              var s = document.getElementById(id);
+              if (s) scopes.push(s);
+            });
+            var footerEl = document.querySelector("footer");
+            if (footerEl) scopes.push(footerEl);
+            var main = document.querySelector("main");
+            if (main) {
+              /* section penutup tanpa id berperan sebagai footer halaman */
+              main.querySelectorAll("section:not([id])").forEach(function (s) { scopes.push(s); });
+            }
+
+            var tagged = [];
+            scopes.forEach(function (scope) {
+              var i = 0;
+              scope.querySelectorAll("h2, h3, h4, p, img, li, .card").forEach(function (el) {
+                if (el.classList.contains("reveal") || el.classList.contains("reveal-zoom")) return;
+                if (el.closest("#cover, nav, form, #wishList, #wishForm")) return;
+                if (el.getAttribute("aria-hidden") === "true") return;
+                var cn = typeof el.className === "string" ? el.className : "";
+                if (cn.indexOf("decor-") !== -1) return;
+                el.classList.add("rv");
+                el.classList.add(variants[i % variants.length]);
+                el.style.setProperty("--d", Math.min(i * 0.08, 0.7).toFixed(2) + "s");
+                tagged.push(el);
+                i++;
+              });
+            });
+
+            function startObserving() {
+              if (!("IntersectionObserver" in window)) {
+                tagged.forEach(function (el) { el.classList.add("in"); });
+                return;
+              }
+              var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                  if (en.isIntersecting) {
+                    en.target.classList.add("in");
+                    io.unobserve(en.target);
+                  }
+                });
+              }, { threshold: 0.1, rootMargin: "0px 0px -6% 0px" });
+              tagged.forEach(function (el) { io.observe(el); });
+            }
+
+            /* Mulai mengamati setelah body.armed aktif (tombol buka ditekan),
+               supaya animasi elemen di layar pertama tidak habis di balik cover. */
+            if (document.body.classList.contains("armed")) {
+              startObserving();
+            } else if ("MutationObserver" in window) {
+              var bo = new MutationObserver(function () {
+                if (document.body.classList.contains("armed")) {
+                  bo.disconnect();
+                  startObserving();
+                }
+              });
+              bo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+            } else {
+              startObserving();
+            }
+
+            /* Ken Burns: foto mempelai di dalam .arch-frame (overflow-hidden, aman).
+               Di #cover tidak ada img foto utama (hanya ornamen sudut yang sudah
+               memakai transform rotate), jadi kb hanya ditambahkan bila kelak ada
+               img non-dekoratif di cover. */
+            document.querySelectorAll("#mempelai img").forEach(function (img) { img.classList.add("kb"); });
+            document.querySelectorAll("#cover img").forEach(function (img) {
+              if (img.getAttribute("aria-hidden") !== "true") img.classList.add("kb");
+            });
+
+            /* Putaran lambat hanya untuk ornamen yang belum punya
+               transform/animasi sendiri, supaya tidak menimpa flip/float bawaan. */
+            document.querySelectorAll("section img").forEach(function (img) {
+              if (img.closest("#cover")) return;
+              var cn = typeof img.className === "string" ? img.className : "";
+              var isOrn = cn.indexOf("swag") !== -1 || img.getAttribute("aria-hidden") === "true";
+              if (!isOrn) return;
+              if (/reveal|floaty|rotate|scale/.test(cn)) return;
+              var cs = window.getComputedStyle(img);
+              if (cs.transform !== "none") return;
+              if (cs.animationName && cs.animationName !== "none") return;
+              img.classList.add("orn-spin");
+            });
+
+            /* Pop pada angka countdown setiap nilainya berubah */
+            if ("MutationObserver" in window) {
+              ["cd-days", "cd-hours", "cd-mins", "cd-secs"].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (!el) return;
+                var mo = new MutationObserver(function () {
+                  el.classList.remove("pop");
+                  void el.offsetWidth;
+                  el.classList.add("pop");
+                });
+                mo.observe(el, { childList: true, characterData: true, subtree: true });
+              });
+            }
+          } catch (e) {
+            /* diamkan: halaman tetap berfungsi tanpa animasi tambahan */
+          }
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", init);
+        } else {
+          init();
         }
       })();
     </script>
